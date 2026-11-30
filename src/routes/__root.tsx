@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { EcoProvider } from "../lib/eco-store";
 import { SiteNav } from "../components/site-nav";
+import { SiteFooter } from "../components/site-footer";
 import { Toaster } from "../components/ui/sonner";
 
 function NotFoundComponent() {
@@ -86,7 +87,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "GaiaGro — eco travel companion for Dubai" },
       { name: "description", content: "Discover eco places, meet solo travellers, earn Eco Coins and report city issues in Dubai." },
-      { name: "author", content: "Lovable" },
+      { name: "author", content: "GaiaGro" },
       { property: "og:title", content: "GaiaGro — eco travel companion for Dubai" },
       { property: "og:description", content: "Discover eco places, meet solo travellers, earn Eco Coins and report city issues in Dubai." },
       { property: "og:type", content: "website" },
@@ -133,7 +134,7 @@ function RootComponent() {
       <EcoProvider>
         <SiteNav />
         <Outlet />
-        <footer className="mt-24 border-t border-foreground/15 py-8 text-center font-display text-xs text-muted-foreground">gaiagro* — travel lighter in Dubai</footer>
+        <SiteFooter />
         <Toaster />
       </EcoProvider>
     </QueryClientProvider>
