@@ -11,10 +11,15 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CitywatchRouteImport } from './routes/citywatch'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as MapRouteImport } from './routes/map'
-import { Route as MissionsRouteImport } from './routes/missions'
+import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as RewardsRouteImport } from './routes/rewards'
 import { Route as TravellersRouteImport } from './routes/travellers'
+import { Route as WalletRouteImport } from './routes/wallet'
+import { Route as MissionsIndexRouteImport } from './routes/missions.index'
+import { Route as MissionsMissionIdRouteImport } from './routes/missions.$missionId'
+import { Route as PlacesPlaceIdRouteImport } from './routes/places.$placeId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -26,14 +31,19 @@ const CitywatchRoute = CitywatchRouteImport.update({
   path: '/citywatch',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MapRoute = MapRouteImport.update({
   id: '/map',
   path: '/map',
   getParentRoute: () => rootRouteImport,
 } as any)
-const MissionsRoute = MissionsRouteImport.update({
-  id: '/missions',
-  path: '/missions',
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RewardsRoute = RewardsRouteImport.update({
@@ -46,55 +56,121 @@ const TravellersRoute = TravellersRouteImport.update({
   path: '/travellers',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WalletRoute = WalletRouteImport.update({
+  id: '/wallet',
+  path: '/wallet',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MissionsIndexRoute = MissionsIndexRouteImport.update({
+  id: '/missions/',
+  path: '/missions/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MissionsMissionIdRoute = MissionsMissionIdRouteImport.update({
+  id: '/missions/$missionId',
+  path: '/missions/$missionId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlacesPlaceIdRoute = PlacesPlaceIdRouteImport.update({
+  id: '/places/$placeId',
+  path: '/places/$placeId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/citywatch': typeof CitywatchRoute
+  '/login': typeof LoginRoute
   '/map': typeof MapRoute
-  '/missions': typeof MissionsRoute
+  '/profile': typeof ProfileRoute
   '/rewards': typeof RewardsRoute
   '/travellers': typeof TravellersRoute
+  '/wallet': typeof WalletRoute
+  '/missions/$missionId': typeof MissionsMissionIdRoute
+  '/places/$placeId': typeof PlacesPlaceIdRoute
+  '/missions/': typeof MissionsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/citywatch': typeof CitywatchRoute
+  '/login': typeof LoginRoute
   '/map': typeof MapRoute
-  '/missions': typeof MissionsRoute
+  '/profile': typeof ProfileRoute
   '/rewards': typeof RewardsRoute
   '/travellers': typeof TravellersRoute
+  '/wallet': typeof WalletRoute
+  '/missions/$missionId': typeof MissionsMissionIdRoute
+  '/places/$placeId': typeof PlacesPlaceIdRoute
+  '/missions': typeof MissionsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/citywatch': typeof CitywatchRoute
+  '/login': typeof LoginRoute
   '/map': typeof MapRoute
-  '/missions': typeof MissionsRoute
+  '/profile': typeof ProfileRoute
   '/rewards': typeof RewardsRoute
   '/travellers': typeof TravellersRoute
+  '/wallet': typeof WalletRoute
+  '/missions/$missionId': typeof MissionsMissionIdRoute
+  '/places/$placeId': typeof PlacesPlaceIdRoute
+  '/missions/': typeof MissionsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/citywatch' | '/map' | '/missions' | '/rewards' | '/travellers'
+    | '/'
+    | '/citywatch'
+    | '/login'
+    | '/map'
+    | '/profile'
+    | '/rewards'
+    | '/travellers'
+    | '/wallet'
+    | '/missions/$missionId'
+    | '/places/$placeId'
+    | '/missions/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/citywatch' | '/map' | '/missions' | '/rewards' | '/travellers'
+  to:
+    | '/'
+    | '/citywatch'
+    | '/login'
+    | '/map'
+    | '/profile'
+    | '/rewards'
+    | '/travellers'
+    | '/wallet'
+    | '/missions/$missionId'
+    | '/places/$placeId'
+    | '/missions'
   id:
     | '__root__'
     | '/'
     | '/citywatch'
+    | '/login'
     | '/map'
-    | '/missions'
+    | '/profile'
     | '/rewards'
     | '/travellers'
+    | '/wallet'
+    | '/missions/$missionId'
+    | '/places/$placeId'
+    | '/missions/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CitywatchRoute: typeof CitywatchRoute
+  LoginRoute: typeof LoginRoute
   MapRoute: typeof MapRoute
-  MissionsRoute: typeof MissionsRoute
+  ProfileRoute: typeof ProfileRoute
   RewardsRoute: typeof RewardsRoute
   TravellersRoute: typeof TravellersRoute
+  WalletRoute: typeof WalletRoute
+  MissionsMissionIdRoute: typeof MissionsMissionIdRoute
+  PlacesPlaceIdRoute: typeof PlacesPlaceIdRoute
+  MissionsIndexRoute: typeof MissionsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -113,6 +189,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CitywatchRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/map': {
       id: '/map'
       path: '/map'
@@ -120,11 +203,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MapRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/missions': {
-      id: '/missions'
-      path: '/missions'
-      fullPath: '/missions'
-      preLoaderRoute: typeof MissionsRouteImport
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/rewards': {
@@ -141,16 +224,49 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TravellersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/wallet': {
+      id: '/wallet'
+      path: '/wallet'
+      fullPath: '/wallet'
+      preLoaderRoute: typeof WalletRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/missions/': {
+      id: '/missions/'
+      path: '/missions'
+      fullPath: '/missions/'
+      preLoaderRoute: typeof MissionsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/missions/$missionId': {
+      id: '/missions/$missionId'
+      path: '/missions/$missionId'
+      fullPath: '/missions/$missionId'
+      preLoaderRoute: typeof MissionsMissionIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/places/$placeId': {
+      id: '/places/$placeId'
+      path: '/places/$placeId'
+      fullPath: '/places/$placeId'
+      preLoaderRoute: typeof PlacesPlaceIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CitywatchRoute: CitywatchRoute,
+  LoginRoute: LoginRoute,
   MapRoute: MapRoute,
-  MissionsRoute: MissionsRoute,
+  ProfileRoute: ProfileRoute,
   RewardsRoute: RewardsRoute,
   TravellersRoute: TravellersRoute,
+  WalletRoute: WalletRoute,
+  MissionsMissionIdRoute: MissionsMissionIdRoute,
+  PlacesPlaceIdRoute: PlacesPlaceIdRoute,
+  MissionsIndexRoute: MissionsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

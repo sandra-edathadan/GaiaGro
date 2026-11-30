@@ -114,7 +114,7 @@ export function EcoProvider({ children }: { children: ReactNode }) {
     if (!cur) return;
     const shouldPay = cur.mine && !cur.coinsAwarded && isAccepted(status);
     setReports(reports.map((x) => x.id !== id ? x : {
-      ...x, status, coinsAwarded: x.coinsAwarded || shouldPay,
+      ...x, status, coinsAwarded: !!(x.coinsAwarded || shouldPay),
       timeline: [...x.timeline, { status, at: now, ...(note ? { note } : {}) }],
       ...(status === "Resolved" ? { resolvedAt: now } : {}), ...(duplicateOf ? { duplicateOf } : {}),
     }));
