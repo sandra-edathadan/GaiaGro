@@ -10,33 +10,91 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CitywatchRouteImport } from './routes/citywatch'
+import { Route as MapRouteImport } from './routes/map'
+import { Route as MissionsRouteImport } from './routes/missions'
+import { Route as RewardsRouteImport } from './routes/rewards'
+import { Route as TravellersRouteImport } from './routes/travellers'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CitywatchRoute = CitywatchRouteImport.update({
+  id: '/citywatch',
+  path: '/citywatch',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MapRoute = MapRouteImport.update({
+  id: '/map',
+  path: '/map',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MissionsRoute = MissionsRouteImport.update({
+  id: '/missions',
+  path: '/missions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RewardsRoute = RewardsRouteImport.update({
+  id: '/rewards',
+  path: '/rewards',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TravellersRoute = TravellersRouteImport.update({
+  id: '/travellers',
+  path: '/travellers',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/citywatch': typeof CitywatchRoute
+  '/map': typeof MapRoute
+  '/missions': typeof MissionsRoute
+  '/rewards': typeof RewardsRoute
+  '/travellers': typeof TravellersRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/citywatch': typeof CitywatchRoute
+  '/map': typeof MapRoute
+  '/missions': typeof MissionsRoute
+  '/rewards': typeof RewardsRoute
+  '/travellers': typeof TravellersRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/citywatch': typeof CitywatchRoute
+  '/map': typeof MapRoute
+  '/missions': typeof MissionsRoute
+  '/rewards': typeof RewardsRoute
+  '/travellers': typeof TravellersRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    '/' | '/citywatch' | '/map' | '/missions' | '/rewards' | '/travellers'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/citywatch' | '/map' | '/missions' | '/rewards' | '/travellers'
+  id:
+    | '__root__'
+    | '/'
+    | '/citywatch'
+    | '/map'
+    | '/missions'
+    | '/rewards'
+    | '/travellers'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CitywatchRoute: typeof CitywatchRoute
+  MapRoute: typeof MapRoute
+  MissionsRoute: typeof MissionsRoute
+  RewardsRoute: typeof RewardsRoute
+  TravellersRoute: typeof TravellersRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +106,51 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/citywatch': {
+      id: '/citywatch'
+      path: '/citywatch'
+      fullPath: '/citywatch'
+      preLoaderRoute: typeof CitywatchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/map': {
+      id: '/map'
+      path: '/map'
+      fullPath: '/map'
+      preLoaderRoute: typeof MapRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/missions': {
+      id: '/missions'
+      path: '/missions'
+      fullPath: '/missions'
+      preLoaderRoute: typeof MissionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rewards': {
+      id: '/rewards'
+      path: '/rewards'
+      fullPath: '/rewards'
+      preLoaderRoute: typeof RewardsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/travellers': {
+      id: '/travellers'
+      path: '/travellers'
+      fullPath: '/travellers'
+      preLoaderRoute: typeof TravellersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CitywatchRoute: CitywatchRoute,
+  MapRoute: MapRoute,
+  MissionsRoute: MissionsRoute,
+  RewardsRoute: RewardsRoute,
+  TravellersRoute: TravellersRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
