@@ -6,7 +6,7 @@ const socials = [
   { icon: Instagram, label: "Instagram", href: "https://instagram.com/gaiagro" },
   { icon: Twitter, label: "X", href: "https://x.com/gaiagro" },
   { icon: Facebook, label: "Facebook", href: "https://facebook.com/gaiagro" },
-  { icon: LinkedIn, label: "LinkedIn", href: "https://linkedin.com/company/gaiagro" },
+  { icon: Linkedin, label: "Linkedin", href: "https://linkedin.com/company/gaiagro" },
 ];
 
 export function SiteFooter() {
