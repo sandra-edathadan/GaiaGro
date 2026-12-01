@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Bell, Languages, Leaf, LogIn, ShieldCheck, User } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import logo from "@/assets/gaiagro-logo.png";
 import { useEco } from "@/lib/eco-store";
 import { useI18n } from "@/lib/i18n";
 import { noticeText, statusText } from "@/lib/localization";
@@ -19,7 +20,10 @@ export function SiteNav() {
   return (
     <header className="sticky top-0 z-[1000] border-b border-foreground/10 bg-background/85 backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center gap-2 px-3 py-3 md:gap-3 md:px-4">
-        <Link to="/" className="shrink-0 font-display text-xl font-bold" aria-label="GaiaGro home">gaiagro<span className="text-accent">*</span></Link>
+        <Link to="/" className="flex shrink-0 items-center gap-2" aria-label="GaiaGro home">
+          <img src={logo} alt="" width={38} height={38} className="h-[38px] w-[38px] object-contain" />
+          <span className="font-display text-xl font-bold">gaiagro<span className="text-accent">*</span></span>
+        </Link>
         <nav aria-label={tx("Main navigation", "التنقل الرئيسي")} className="flex flex-1 gap-1.5 overflow-x-auto">
           {links.map((l) => (
             <Link key={l.to} to={l.to} className="shrink-0 rounded-full border border-foreground px-3.5 py-1 font-display text-xs font-semibold transition-colors hover:bg-foreground hover:text-background" activeProps={{ className: "bg-foreground text-background" }}>{l.label}</Link>
