@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Facebook, Instagram, Linkedin, Mail, Phone, Twitter } from "lucide-react";
-import logo from "@/assets/gaiagro-logo.png";
+import logoLight from "@/assets/gaiagro-logo-light.png";
 import { useI18n } from "@/lib/i18n";
 
 const socials = [
@@ -17,7 +17,7 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 md:grid-cols-4">
         <div>
           <Link to="/" className="flex items-center gap-3" aria-label="GaiaGro home">
-            <img src={logo} alt="" width={72} height={72} className="h-[72px] w-[72px] object-contain" />
+            <img src={logoLight} alt="" width={72} height={72} className="h-[72px] w-[72px] object-contain" />
             <span className="font-display text-3xl font-bold">gaiagro<span className="text-sun">*</span></span>
           </Link>
           <p className="mt-3 text-sm opacity-80">{tx("Your eco travel companion for Dubai. Explore green, earn coins, keep the city clean.", "رفيقك للسفر المستدام في دبي. استكشف الأماكن الخضراء واربح العملات وساهم في نظافة المدينة.")}</p>
