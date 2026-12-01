@@ -1,238 +1,196 @@
-# Eco Roam Mission Mates
+# GaiaGro
 
-me and my team mates made a project called GaiaGro a year back and ive attached the read me for that below but it was very basic and not polished so we're trying to make a polished version with the given main features: Main Features: 
+GaiaGro is a sustainability companion for Dubai that turns everyday travel choices into measurable action. It combines an eco-friendly places map, guided EcoMissions, a public CityWatch reporting system, EcoCoins rewards, and redeemable coupons.
 
-EcoMaps 
+**Live demo:** [https://gaiagro.vercel.app](https://gaiagro.vercel.app)
 
-Meet solo travellers 
+## Problem and chosen track
 
-EcoMissions = do tasks + get rewards (Eco Coins)
+### Problem
+Visitors and residents can struggle to identify environmentally responsible places, understand the impact of their travel choices, and report local environmental issues through the right channels. City problems also become harder to act on when reporting information is fragmented and resolution progress is not visible to the public.
 
-CityWatch - Reporting Issues - connect with municipality/authority + a dashboard to view cases/issues reported & solved (show numbers + status to everyone)
+GaiaGro addresses these gaps in one experience:
 
-Redeem Eco Coins as real coupons . Read Me of old ## Dubai GaiaGro
+- Find eco-certified and lower-impact attractions, hotels, food venues, shops, refill stations, transit stops, and workshops.
+- Complete practical missions and earn EcoCoins.
+- Report city issues and follow their status from submission to resolution.
+- Avoid duplicate reports by identifying an open, nearby issue in the same category.
+- Make community impact visible through resolution rates, response times, trends, and category breakdowns.
 
-Dubai GaiaGro is a sustainability-focused travel companion for Dubai. It helps users:
+### Chosen track
+**Sustainability and Civic Innovation / Smart Cities**
 
-- Discover eco-friendly places on an interactive map
-- Complete missions and upload proof photos
-- Earn **EcoCoins** as a reward system
-- Join themed community groups and (future) chat rooms
+The project focuses on sustainable tourism and civic participation in Dubai, encouraging greener travel while improving public issue visibility.
 
-The app is built with **Next.js 16 (App Router)** and integrates authentication, a map, missions with image uploads, and community discovery.
+## Solution
 
----
+GaiaGro provides a bilingual, mobile-friendly web experience:
 
-## Features
+- **Eco Map:** filters and maps sustainability-focused places and displays an explainable four-part sustainability score.
+- **EcoMissions:** presents ordered check-in tasks, tracks progress, awards EcoCoins, and unlocks badges.
+- **CityWatch:** lets users submit and upvote reports, routes reports conceptually to authorities, and shows a public status timeline.
+- **Authority dashboard:** gives a role-based view of report volume, status, case actions, and resolution workflow.
+- **Wallet and rewards:** stores EcoCoins, daily earning limits, coupons, and redemption state.
+- **Data insights:** calculates resolution rates, average resolution time, report category distribution, and seven-day trends.
 
-- **User Authentication**
-  - Email/password auth using NextAuth Credentials Provider
-  - Passwords stored securely (hashed with bcrypt)
-  - Protected routes for Map, Missions, and Community pages
+## Architecture
 
-- **Eco Map (Dubai)**
-  - Interactive map built with **Leaflet** and **react-leaflet**
-  - Custom colored markers for different place types:
-    - Green = eco hotels
-    - Yellow = eco attractions
-    - Blue = water refill points
-    - Purple = eco districts
-  - Places and metadata stored in a typed `ecoPlaces` data file
+```text
+Browser
+  |
+  v
+TanStack Start application
+  |-- React + TypeScript UI
+  |-- TanStack Router / SSR
+  |-- EcoMap built with React Leaflet
+  |-- In-memory React Context state and seed datasets
+  |-- Data/analytics rules for scoring, matching, rewards, and reporting
+  |
+  v
+Vite + Nitro deployment
+  |
+  v
+Vercel production hosting
 
-- **Missions & EcoCoins**
-  - Personalized missions per user (e.g. Green Commute, Refill & Save)
-  - Upload photo proof for each mission
-  - Backend processes images, detects duplicates, and stores them
-  - Completing uploads increases mission progress and awards **EcoCoins**
-  - Deleting a photo rolls back progress and refunds EcoCoins
+External services:
+- OpenStreetMap tile server for map rendering
+- Google Fonts for typography
+- Browser local application state for the prototype
+```
 
-- **Photo Uploads (Missions)**
-  - Image validation (type & size)
-  - Image optimization via **sharp** (resize & compress)
-  - Files stored under `public/uploads/missions`
-  - Photo metadata and AI-ish analysis stored in the database
+The current hackathon prototype uses typed seed data and in-browser state. It does not require a database or API key for the core demo. Missions, reports, wallet balances, and coupons remain available through the client session. A production municipal deployment would replace seed state with authenticated APIs and persistent database storage.
 
-- **Community Groups**
-  - Predefined groups (Solo Travelers, Eco-Foodies, Women Travelers, etc.)
-  - Filter by tags like `solo`, `women`, `outdoor`, `food`, etc.
-  - "Join Group" navigates to a group-specific chat URL
-  - Chat rooms currently show a placeholder UI (chat coming later)
+## AI / Data Component
 
----
+GaiaGro uses a **central, explainable data-and-rule layer**, rather than presenting static content as an AI feature.
 
-## Tech Stack
+### 1. Eco-location scoring
+Each place has four sustainability components: renewable energy, waste reduction, local sourcing, and certification. Each component contributes up to 25 points. The application sums these values into a score of up to 100 and divides places into high, medium, or low bands.
 
-- **Frontend & Framework**
-  - [Next.js 16](https://nextjs.org/) with the App Router
-  - React & TypeScript
-  - Tailwind-like utility classes via `globals.css`
+This gives users a transparent reason for why a place appears sustainable instead of exposing only an opaque label.
 
-- **Authentication**
-  - [NextAuth.js](https://next-auth.js.org/) with Credentials Provider
-  - Prisma adapter (`@auth/prisma-adapter`)
-  - JWT-based sessions
+### 2. Geospatial duplicate detection
+Before a CityWatch report is created, the system compares it with open reports:
 
-- **Database & ORM**
-  - [Prisma](https://www.prisma.io/)
-  - SQLite (via `prisma/dev.db`) or another database depending on your config
-  - Models for `User`, `Mission`, `MissionPhoto`, etc.
+- Same report category
+- Not resolved or rejected
+- Within a 300-metre radius
 
-- **Maps**
-  - [Leaflet](https://leafletjs.com/)
-  - [react-leaflet](https://react-leaflet.js.org/)
+Distance is calculated using the Haversine formula, implemented in `src/lib/eco-rules.ts`. A nearby duplicate is matched before creating a new report, so the user can upvote the existing case.
 
-- **Image Processing**
-  - [sharp](https://sharp.pixelplumbing.com/) for resizing/compression
-  - Node `crypto` for image hashing and duplicate detection
+### 3. Civic impact analytics
+The CityWatch dashboard turns report records into decisions:
 
----
+- Resolution rate
+- Average resolution time
+- Average first response time
+- Reports by category
+- Seven-day submission trend
+- Personally affected report counts
 
-## Project Structure (relevant parts)
+These metrics are calculated in `src/lib/report-stats.ts` and displayed through the public dashboard.
 
-- `src/app/`
-  - `page.tsx` – Landing page
-  - `map/page.tsx` – Protected eco map page
-  - `missions/page.tsx` – Protected missions dashboard
-  - `community/page.tsx` – Protected community groups page
-  - `community/chat/[groupId]/page.tsx` – Group-specific chat placeholder
-  - `auth/signin/page.tsx` – Sign-in form
-  - `auth/signup/page.tsx` – Sign-up form
-  - `api/auth/[...nextauth]/route.ts` – NextAuth handler
-  - `api/auth/register/route.ts` – User registration
-  - `api/missions/upload-photo/route.ts` – Mission photo upload + EcoCoins award
-  - `api/missions/photos/route.ts` – Fetch mission photos
-  - `api/missions/delete-photo/route.ts` – Delete mission photo + EcoCoins refund
+### 4. Reward and mission logic
+The system applies daily EcoCoin earning caps, one-time badges, accepted-report rewards, mission completion validation, and coupon affordability checks. This reward engine encourages participation while limiting duplicate or excessive daily claims.
 
-- `src/components/`
-  - `Navbar.tsx` – Top navigation, shows links for authenticated users
-  - `Providers.tsx` – Wraps app in `SessionProvider`
-  - `MapComponent.tsx` – Leaflet map with markers
-  - `MapClient.tsx` – Client wrapper that loads `MapComponent` with `ssr: false`
-  - `MissionCard.tsx` – Mission UI + photo upload and progress display
+### Testing
+The data component is covered by Vitest tests:
 
-- `src/data/`
-  - `ecoPlaces.ts` – Typed list of eco-friendly locations in Dubai
+- Daily EcoCoin earning is capped at 200
+- Spending does not count toward the earning cap
+- Only in-progress or resolved reports earn confirmation rewards
+- Nearby, same-category open reports are identified for upvoting
+- Reward tiers are calculated correctly
+- The root route is matched successfully
 
-- `src/lib/`
-  - `auth.ts` – NextAuth configuration and `auth()` helper
+Run the tests with:
 
-- `prisma/`
-  - `schema.prisma` – Database models
-  - `migrations/` – Prisma migrations
-  - `dev.db` – Local SQLite DB (if used)
+```bash
+npm test
+```
 
----
+### AI status and future model work
+The current prototype uses deterministic rule-based analytics, not a trained machine-learning model or an external generative AI service. This is intentional: the core decisions are explainable and testable. A production version can add an ML classifier for duplicate reports and image proof validation, a demand or resolution-time forecasting model, and route recommendations using verified mobility data.
 
-## Getting Started
+## Datasets, models, libraries, and APIs
 
-### 1. Install dependencies
+### Datasets
+
+| Data | Source / role | License or terms |
+|---|---|---|
+| Eco places and sustainability scores | GaiaGro project-authored seed dataset in `src/lib/data.ts` | Project data; verify locations and partner claims before production use |
+| EcoMissions and mission steps | GaiaGro project-authored seed dataset | Project data |
+| CityWatch reports and timeline records | GaiaGro project-authored demonstration data | Project data |
+| Rewards, coupons, badges, and categories | GaiaGro project-authored configuration data | Project data |
+| Map tiles | [OpenStreetMap](https://www.openstreetmap.org/) tile server | ODbL; map data attribution required |
+
+The prototype does not currently claim real municipal authority integration or imply that the seeded report records are official public records.
+
+### Models
+No third-party ML model is used in the current prototype. The AI/data component is the explainable scoring, Haversine duplicate matching, and reporting analytics described above.
+
+### Libraries and APIs
+
+| Technology | Purpose | License |
+|---|---|---|
+| React 19 | UI rendering | MIT |
+| TypeScript | Type-safe application code | Apache-2.0 |
+| TanStack Start / TanStack Router | SSR application and routing | MIT |
+| Vite | Development and production build | MIT |
+| Nitro | Server/output runtime | MIT |
+| Tailwind CSS | Utility-first styling | MIT |
+| Radix UI | Accessible interface primitives | MIT |
+| Leaflet / React Leaflet | Interactive maps | BSD-2-Clause |
+| OpenStreetMap | Map tiles and geographic display | ODbL |
+| Recharts | Charting primitives | MIT |
+| Lucide React | Icons | ISC |
+| Vitest | Unit testing | MIT |
+| Testing Library | DOM/component testing utilities | MIT |
+| Zod | Runtime data validation | MIT |
+| Sonner | Toast notifications | MIT |
+
+All trademarks and third-party names remain the property of their respective owners.
+
+### Project license
+The repository does not currently declare a project license. Third-party dependencies remain under their respective licenses. A project license should be added before open reuse or commercial distribution.
+
+## Team
+
+| Member | Role |
+|---|---|
+| Sandra | Website building, UI/UX, animation |
+| Darshitha | Features and pitch content |
+| Sanvi | Ideation and concept |
+| Smredhi | Website building and ideation |
+
+## Getting started
+
+### Requirements
+- Node.js 20 or newer
+- npm
+
+### Run locally
 
 ```bash
 npm install
-```
-
-### 2. Environment variables
-
-Create a `.env.local` file in the project root and set at least:
-
-```bash
-DATABASE_URL="file:./prisma/dev.db"          # or your database URL
-NEXTAUTH_SECRET="your-random-secret"        # e.g. from `openssl rand -hex 32`
-NEXTAUTH_URL="http://localhost:3000"        # dev URL
-```
-
-If you change the database, update `schema.prisma` and `DATABASE_URL` accordingly.
-
-### 3. Run Prisma migrations
-
-If you’re starting fresh (or changed the schema):
-
-```bash
-npx prisma migrate dev
-```
-
-This will create/update the database tables.
-
-### 4. Start the development server
-
-```bash
 npm run dev
 ```
 
-Then open [http://localhost:3000](http://localhost:3000) in your browser.
+Open the local URL printed by Vite, typically `http://127.0.0.1:8080`.
 
-### 5. Create an account
+### Build and preview
 
-1. Go to `/auth/signup`.
-2. Register with name, email, and password.
-3. Log in at `/auth/signin`.
-4. You’ll then be able to access `/map`, `/missions`, and `/community`.
+```bash
+npm run build
+npm run preview
+```
 
----
+### Available scripts
 
-## Development Notes
-
-- **Auth-protected pages** use `auth()` on the server and redirect unauthenticated users to `/auth/signin`.
-- The **map** is only rendered on the client to avoid `window is not defined` errors with Leaflet.
-- **Mission photos** are stored on disk under `public/uploads/missions` and referenced by URL in the database.
-- EcoCoins logic lives mainly in the mission photo API routes (award on upload, refund on delete).
-- Community chat pages are currently placeholders – real-time chat is a future enhancement.
-
----
-
-## Scripts
-
-- `npm run dev` – Start the Next.js dev server with Turbopack.
-- `npm run build` – Create a production build.
-- `npm start` – Run the production server (after `npm run build`).
-- `npx prisma studio` – Open Prisma Studio to inspect the database (optional).
-
----
-
-## Future Improvements
-
-- Real-time chat in community groups (e.g. via WebSockets or a service like Pusher).
-- More advanced image analysis for mission proof.
-- Admin dashboard for verifying mission photos.
-- More detailed eco place data (ratings, opening hours, user reviews).
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-- now can you build a website using all of this thats similar to ui attached
-
-This project was built with [Lovable](https://lovable.dev).
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/701e82af-3255-463c-ab37-477ad2d86021).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+```text
+npm run dev       Start the development server
+npm run build     Create a production build
+npm run preview   Preview the production build
+npm test          Run Vitest once
+npm run lint      Run ESLint
 ```
