@@ -58,11 +58,11 @@ External services:
 - Browser local application state for the prototype
 ```
 
-The current hackathon prototype uses typed seed data and in-browser state. It does not require a database or API key for the core demo. Missions, reports, wallet balances, and coupons remain available through the client session. A production municipal deployment would replace seed state with authenticated APIs and persistent database storage.
+The current prototype uses typed seed data and in-browser state. It does not require a database or API key for the core demo. Missions, reports, wallet balances, and coupons are available through the client session.
 
 ## AI / Data Component
 
-GaiaGro uses a **central, explainable data-and-rule layer**, rather than presenting static content as an AI feature.
+GaiaGro uses a central, explainable data-and-rule layer. It does not use a trained AI model or an external AI API.
 
 ### 1. Eco-location scoring
 Each place has four sustainability components: renewable energy, waste reduction, local sourcing, and certification. Each component contributes up to 25 points. The application sums these values into a score of up to 100 and divides places into high, medium, or low bands.
@@ -94,7 +94,7 @@ These metrics are calculated in `src/lib/report-stats.ts` and displayed through 
 The system applies daily EcoCoin earning caps, one-time badges, accepted-report rewards, mission completion validation, and coupon affordability checks. This reward engine encourages participation while limiting duplicate or excessive daily claims.
 
 ### Testing
-The data component is covered by Vitest tests:
+The implemented eco-rules are covered by Vitest tests:
 
 - Daily EcoCoin earning is capped at 200
 - Spending does not count toward the earning cap
@@ -108,9 +108,6 @@ Run the tests with:
 ```bash
 npm test
 ```
-
-### AI status and future model work
-The current prototype uses deterministic rule-based analytics, not a trained machine-learning model or an external generative AI service. This is intentional: the core decisions are explainable and testable. A production version can add an ML classifier for duplicate reports and image proof validation, a demand or resolution-time forecasting model, and route recommendations using verified mobility data.
 
 ## Datasets, models, libraries, and APIs
 
@@ -127,7 +124,7 @@ The current prototype uses deterministic rule-based analytics, not a trained mac
 The prototype does not currently claim real municipal authority integration or imply that the seeded report records are official public records.
 
 ### Models
-No third-party ML model is used in the current prototype. The AI/data component is the explainable scoring, Haversine duplicate matching, and reporting analytics described above.
+No trained or third-party AI/ML model is used in the current prototype. The data component consists of implemented scoring formulas, geospatial calculations, report metrics, and rule-based reward logic.
 
 ### Libraries and APIs
 
