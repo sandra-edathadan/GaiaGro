@@ -38,7 +38,11 @@ export default function EcoMap({ markers, selectedId, onSelect, onMapClick, pin,
 }) {
   return (
     <MapContainer center={[25.12, 55.25]} zoom={zoom} scrollWheelZoom className="h-full w-full">
-      <TileLayer attribution="© OpenStreetMap contributors" url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
+      <TileLayer
+        attribution="Tiles © Esri — Esri, DeLorme, NAVTEQ"
+        url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}"
+        maxZoom={19}
+      />
       <Events {...(onMapClick ? { onMapClick } : {})} />
       <Fly to={flyTo} />
       <Fit points={fit} />
