@@ -9,6 +9,7 @@ import { distanceM } from "@/lib/eco-rules";
 import { useEco } from "@/lib/eco-store";
 import { useI18n } from "@/lib/i18n";
 import { categoryText, localizeMission, localizePlace, placeTypeText, statusText } from "@/lib/localization";
+import { placePreferenceProbability, trainPlacePreferenceModel } from "@/lib/place-recommender";
 
 type Mode = "eco" | "city";
 export const Route = createFileRoute("/map")({
@@ -37,12 +38,12 @@ function MapPage() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const mode: Mode = search.mode ?? "eco";
-  const { reports } = useEco();
+  const { reports, checkIns, started, missionDone, completed } = useEco();
   const { tx, language, formatNumber } = useI18n();
   const [q, setQ] = useState("");
   const [showFilters, setShowFilters] = useState(false);
   const [view, setView] = useState<"map" | "list">("map");
-  const [sort, setSort] = useState<"score" | "distance">("score");
+  const [sort, setSort] = useState<"score" | "distance" | "match">("score");
   const [me, setMe] = useState<[number, number] | null>(null);
   const [flyTo, setFlyTo] = useState<[number, number] | undefined>();
   const [activeTypes, setActiveTypes] = useState<PlaceType[]>(types);
@@ -58,6 +59,15 @@ function MapPage() {
   const select = (id: string | null) => navigate({ search: (p) => ({ ...(p.mode ? { mode: p.mode } : {}), ...(id ? (mode === "eco" ? { place: id } : { report: id }) : {}) }), replace: true });
   const setMode = (m: Mode) => navigate({ search: m === "city" ? { mode: "city" } : {}, replace: true });
   const planMission = missions.find((m) => m.id === plan);
+  const preferenceModel = useMemo(() => {
+    const positivePlaceIds = new Set(checkIns.map((checkIn) => checkIn.placeId));
+    for (const missionId of [...started, ...completed]) {
+      missions.find((mission) => mission.id === missionId)?.steps.forEach((step) => positivePlaceIds.add(step.placeId));
+    }
+    Object.values(missionDone).forEach((placeIds) => placeIds.forEach((placeId) => positivePlaceIds.add(placeId)));
+    return trainPlacePreferenceModel(places, positivePlaceIds);
+  }, [checkIns, started, missionDone, completed]);
+
   const ecoList = useMemo(() => {
     const ql = q.toLowerCase();
     const origin = me ?? DOWNTOWN;
@@ -67,9 +77,19 @@ function MapPage() {
       .filter((p) => minBand === "any" || (minBand === "mid" ? ecoScore(p) >= 45 : ecoScore(p) >= 70))
       .filter((p) => !missionOnly || missionPlaces.has(p.id))
       .filter((p) => !ql || `${p.name} ${p.area} ${places.find((raw) => raw.id === p.id)?.name ?? ""}`.toLowerCase().includes(ql))
-      .map((p) => ({ ...p, dist: distanceM({ lat: origin[0], lng: origin[1] }, p) }))
-      .sort((a, b) => (sort === "score" ? ecoScore(b) - ecoScore(a) : a.dist - b.dist));
-  }, [q, activeTypes, minBand, missionOnly, sort, me, planMission, language]);
+      .map((p) => ({
+        ...p,
+        dist: distanceM({ lat: origin[0], lng: origin[1] }, p),
+        match: placePreferenceProbability(preferenceModel, p),
+      }))
+      .sort((a, b) => (
+        sort === "score"
+          ? ecoScore(b) - ecoScore(a)
+          : sort === "match"
+            ? b.match - a.match
+            : a.dist - b.dist
+      ));
+  }, [q, activeTypes, minBand, missionOnly, sort, me, planMission, language, preferenceModel]);
 
   const latest = Math.max(...reports.map((r) => r.createdAt));
   const cityList = reports.filter((r) => activeCats.includes(r.category) && activeStatus.includes(r.status))
@@ -93,8 +113,8 @@ function MapPage() {
     <div className="relative h-[calc(100vh-57px)] min-h-[560px] overflow-hidden border-b-2 border-foreground">
       {view === "map" || mode === "city" ? <MapFrame markers={markers} selectedId={place?.id ?? report?.id ?? null} onSelect={select} me={me} flyTo={flyTo} zoom={11} {...(planMission ? { fit: planMission.steps.map((s) => { const p = places.find((x) => x.id === s.placeId); return [p?.lat ?? 0, p?.lng ?? 0] as [number, number]; }) } : {})} /> : <div className="h-full overflow-y-auto bg-background px-4 pb-10 pt-44">
         <div className="mx-auto max-w-3xl">
-          <div className="mb-3 flex flex-wrap items-center gap-2 text-sm">{tx("sort by", "ترتيب حسب")}<button className={chip(sort === "score")} onClick={() => setSort("score")}>{tx("eco-score", "التقييم البيئي")}</button><button className={chip(sort === "distance")} onClick={() => setSort("distance")}>{tx("distance", "المسافة")}</button></div>
-          <ul className="space-y-3">{ecoList.map((p) => <li key={p.id}><Link to="/places/$placeId" params={{ placeId: p.id }} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border-2 border-foreground bg-card p-4"><span className="text-2xl">{placeTypes[p.type].icon}</span><span className="min-w-0"><span className="block truncate font-display text-sm font-bold">{p.name}</span><span className="block truncate text-xs text-muted-foreground">{placeTypeText(p.type, language)} · {p.area} · {formatNumber(p.dist / 1000, { maximumFractionDigits: 1 })} {tx("km", "كم")}</span></span><span className="rounded-full border border-foreground px-2.5 py-0.5 font-display text-xs font-bold" style={{ background: bandColor[scoreBand(ecoScore(p))] }}>{formatNumber(ecoScore(p))}</span></Link></li>)}</ul>
+          <div className="mb-3 flex flex-wrap items-center gap-2 text-sm">{tx("sort by", "ترتيب حسب")}<button className={chip(sort === "score")} onClick={() => setSort("score")}>{tx("eco-score", "التقييم البيئي")}</button><button className={chip(sort === "match")} onClick={() => setSort("match")}>{tx("AI match", "مطابقة ذكية")}</button><button className={chip(sort === "distance")} onClick={() => setSort("distance")}>{tx("distance", "المسافة")}</button></div>
+          <ul className="space-y-3">{ecoList.map((p) => <li key={p.id}><Link to="/places/$placeId" params={{ placeId: p.id }} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border-2 border-foreground bg-card p-4"><span className="text-2xl">{placeTypes[p.type].icon}</span><span className="min-w-0"><span className="block truncate font-display text-sm font-bold">{p.name}</span><span className="block truncate text-xs text-muted-foreground">{placeTypeText(p.type, language)} · {p.area} · {formatNumber(p.dist / 1000, { maximumFractionDigits: 1 })} {tx("km", "كم")}</span></span><span className="flex shrink-0 flex-col items-end gap-1"><span className="rounded-full border border-foreground px-2.5 py-0.5 font-display text-xs font-bold" style={{ background: bandColor[scoreBand(ecoScore(p))] }}>{formatNumber(ecoScore(p))}</span>{sort === "match" && <span className="text-[10px] font-bold text-muted-foreground">{formatNumber(p.match * 100, { maximumFractionDigits: 0 })}% {tx("match", "مطابقة")}</span>}</span></Link></li>)}</ul>
           {ecoList.length === 0 && <p className="rounded-2xl bg-card p-8 text-center text-muted-foreground">{tx("No places match these filters.", "لا توجد أماكن مطابقة لهذه الخيارات.")}</p>}
         </div>
       </div>}

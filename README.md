@@ -62,14 +62,24 @@ The current prototype uses typed seed data and in-browser state. It does not req
 
 ## AI / Data Component
 
-GaiaGro uses a central, explainable data-and-rule layer. It does not use a trained AI model or an external AI API.
+GaiaGro uses an on-device, trainable AI-style place recommender plus explainable data-and-rule analytics. It does not call an external AI API.
 
-### 1. Eco-location scoring
+### 1. Personal place recommendation model
+The Eco Map trains a binary logistic preference model from GaiaGro interaction data. The model uses:
+
+- renewable-energy, waste, local-sourcing, and certification scores
+- place type: hotel, attraction, food, shop, refill, transit, or workshop
+- positive examples from user check-ins, started missions, completed missions, and mission progress
+- logistic regression with repeated positive examples and gradient descent
+
+The map ranks places by predicted preference probability and exposes an **AI match** sort option. Every match is also linked to the place's visible eco score and category. The model runs locally in the browser and is retrained as interaction data changes.
+
+### 2. Eco-location scoring
 Each place has four sustainability components: renewable energy, waste reduction, local sourcing, and certification. Each component contributes up to 25 points. The application sums these values into a score of up to 100 and divides places into high, medium, or low bands.
 
 This gives users a transparent reason for why a place appears sustainable instead of exposing only an opaque label.
 
-### 2. Geospatial duplicate detection
+### 3. Geospatial duplicate detection
 Before a CityWatch report is created, the system compares it with open reports:
 
 - Same report category
@@ -78,7 +88,7 @@ Before a CityWatch report is created, the system compares it with open reports:
 
 Distance is calculated using the Haversine formula, implemented in `src/lib/eco-rules.ts`. A nearby duplicate is matched before creating a new report, so the user can upvote the existing case.
 
-### 3. Civic impact analytics
+### 4. Civic impact analytics
 The CityWatch dashboard turns report records into decisions:
 
 - Resolution rate
@@ -90,7 +100,7 @@ The CityWatch dashboard turns report records into decisions:
 
 These metrics are calculated in `src/lib/report-stats.ts` and displayed through the public dashboard.
 
-### 4. Reward and mission logic
+### 5. Reward and mission logic
 The system applies daily EcoCoin earning caps, one-time badges, accepted-report rewards, mission completion validation, and coupon affordability checks. This reward engine encourages participation while limiting duplicate or excessive daily claims.
 
 ### Testing
@@ -102,6 +112,8 @@ The implemented eco-rules are covered by Vitest tests:
 - Nearby, same-category open reports are identified for upvoting
 - Reward tiers are calculated correctly
 - The root route is matched successfully
+- A trained place preference ranks a preferred place above an unrelated low-match place
+- The model returns a valid probability with no interaction data
 
 Run the tests with:
 
@@ -124,7 +136,7 @@ npm test
 The prototype does not currently claim real municipal authority integration or imply that the seeded report records are official public records.
 
 ### Models
-No trained or third-party AI/ML model is used in the current prototype. The data component consists of implemented scoring formulas, geospatial calculations, report metrics, and rule-based reward logic.
+GaiaGro includes an implemented multinomial logistic place-preference model in `src/lib/place-recommender.ts`. It trains locally in the browser from interaction data and predicts a place match probability. GaiaGro does not download or call a third-party ML model or external AI API.
 
 ### Libraries and APIs
 
